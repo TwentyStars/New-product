@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pratamen — Crunchy Outside, Savory Inside</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+    :root {
+      --bg-dark: #3a0808;
+      --brand-red: #8e1313;
+      --brand-red-deep: #5e0b0b;
+      --brand-gold: #f5b82e;
+      --brand-cream: #fff8ee;
+      --card-bg: #ffffff;
+      --text-main: #2a1212;
+      --text-muted: #5c3a3a;
+      --border-soft: #ead7c5;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 30px rgba(58, 8, 8, 0.08);
+      --shadow-lift: 0 20px 44px rgba(58, 8, 8, 0.18);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--brand-cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand-logo {
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    .container { width: min(1140px, 92%); margin: 0 auto; }
+
+    /* ================= PAGE TRANSITION ================= */
+    .page-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, var(--bg-dark), var(--brand-red));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(0);
+      transition: transform 0.7s var(--ease-out);
+      pointer-events: none;
+    }
+    .page-curtain::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -2px;
+      height: 6px;
+      background: var(--brand-gold);
+    }
+    .curtain-logo {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      color: var(--brand-gold);
+      letter-spacing: 0.06em;
+      animation: logoPulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes logoPulse {
+      from { transform: scale(0.96); opacity: 0.8; }
+      to   { transform: scale(1.04); opacity: 1; }
+    }
+    /* Page just loaded: curtain lifts away */
+    body.is-ready .page-curtain { transform: translateY(-101%); }
+    /* Leaving page: curtain drops in from top */
+    body.is-leaving .page-curtain {
+      transition: transform 0.55s var(--ease-out);
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    body.is-leaving.curtain-reset .page-curtain { transform: translateY(0); }
+    .page-curtain.pre-drop { transform: translateY(-101%); transition: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      width: 100%;
+      transform-origin: left;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--brand-gold), #ffd978);
+      z-index: 200;
+    }
+
+    /* ================= NAVIGATION ================= */
+    header {
+      background: linear-gradient(135deg, var(--bg-dark), var(--brand-red-deep));
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      transition: padding 0.3s ease, box-shadow 0.3s ease;
+    }
+    header.scrolled { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35); }
+    header.scrolled .nav-bar { padding: 10px 0; }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      gap: 16px;
+      flex-wrap: wrap;
+      transition: padding 0.3s ease;
+    }
+
+    .brand-logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--brand-gold);
+      transition: transform 0.25s var(--ease-out);
+      display: inline-block;
+    }
+    .brand-logo:hover { transform: scale(1.06) rotate(-2deg); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:not(.btn) { position: relative; padding: 4px 0; }
+    .nav-links a:not(.btn)::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: -2px;
+      width: 100%; height: 2px;
+      background: var(--brand-gold);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.3s var(--ease-out);
+    }
+    .nav-links a:not(.btn):hover,
+    .nav-links a.active { color: var(--brand-gold); }
+    .nav-links a:not(.btn):hover::after,
+    .nav-links a.active::after { transform: scaleX(1); transform-origin: left; }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      border: 2px solid transparent;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(0.97); }
+
+    .btn-primary {
+      background: var(--brand-gold);
+      color: var(--bg-dark);
+      box-shadow: 0 6px 18px rgba(245, 184, 46, 0.35);
+    }
+    .btn-primary:hover { background: #ffc94a; box-shadow: 0 10px 24px rgba(245, 184, 46, 0.5); }
+    .btn-secondary { background: var(--brand-red); color: #fff; }
+    .btn-secondary:hover { background: #a81818; }
+    .btn-outline-light { border-color: rgba(255, 255, 255, 0.6); color: #fff; background: transparent; }
+    .btn-outline-light:hover { border-color: var(--brand-gold); color: var(--brand-gold); }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: scale(0);
+      animation: ripple 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+    /* ================= PHOTO PLACEHOLDER ================= */
+    .photo-placeholder {
+      width: 100%;
+      background: repeating-linear-gradient(-45deg, #f5e9dc, #f5e9dc 12px, #ebd9c6 12px, #ebd9c6 24px);
+      border: 2px dashed #b98b63;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      color: #6b4428;
+      font-weight: 600;
+    }
+    .photo-placeholder span { font-size: 0.85rem; font-weight: 500; opacity: 0.85; margin-top: 6px; }
+    .photo-hero { min-height: 360px; }
+
+    /* ================= HERO ================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at top right, #a61c1c, var(--brand-red-deep) 55%, var(--bg-dark));
+      color: #fff;
+      padding: 72px 0 84px;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 184, 46, 0.22), transparent 70%);
+      top: -120px; left: -100px;
+      pointer-events: none;
+      transition: transform 0.4s ease-out;
+    }
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245, 184, 46, 0.18);
+      border: 1px solid var(--brand-gold);
+      color: var(--brand-gold);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+    .hero h1 span { color: var(--brand-gold); display: inline-block; }
+    .hero p { font-size: 1.08rem; color: #f7e6d5; margin-bottom: 24px; max-width: 540px; }
+    .hero-price { font-size: 1.25rem; font-weight: 800; color: var(--brand-gold); margin-bottom: 24px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .hero-visual { animation: floaty 6s ease-in-out infinite; }
+    @keyframes floaty {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -10px; }
+    }
+
+    /* Hero intro (runs after the curtain lifts) */
+    .hero-intro { opacity: 0; transform: translateY(26px); }
+    body.is-ready .hero-intro {
+      animation: heroIn 0.9s var(--ease-out) forwards;
+      animation-delay: calc(0.35s + var(--i, 0) * 0.12s);
+    }
+    @keyframes heroIn { to { opacity: 1; transform: none; } }
+
+    /* ================= SECTIONS ================= */
+    section { padding: 72px 0; }
+
+    .section-header { text-align: center; max-width: 700px; margin: 0 auto 44px; }
+    .section-header h2 {
+      font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+      color: var(--brand-red-deep);
+      margin-bottom: 10px;
+    }
+    .section-header p { color: var(--text-muted); font-size: 1.02rem; }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out),
+                  box-shadow 0.3s ease;
+      transition-delay: var(--d, 0s);
+    }
+    .reveal.from-left  { transform: translateX(-40px); }
+    .reveal.from-right { transform: translateX(40px); }
+    .reveal.in-view { opacity: 1; transform: none; }
+
+    /* ================= LAYERS ================= */
+    .layers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+    .layer-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+    .layer-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 4px;
+      background: linear-gradient(90deg, var(--brand-red), var(--brand-gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.45s var(--ease-out);
+    }
+    .layer-card.in-view:hover { transform: translateY(-8px); box-shadow: var(--shadow-lift); }
+    .layer-card:hover::before { transform: scaleX(1); }
+
+    .layer-num {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--brand-red);
+      margin-bottom: 6px;
+      transition: transform 0.3s var(--ease-out), color 0.3s ease;
+      display: inline-block;
+    }
+    .layer-card:hover .layer-num { transform: scale(1.18) rotate(-4deg); color: var(--brand-gold); }
+    .layer-card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--bg-dark); }
+    .layer-card p { font-size: 0.92rem; color: var(--text-muted); }
+
+    /* ================= STORY ================= */
+    .story-section { background: #f8ece0; }
+    .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .story-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+    .story-card.in-view:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+    .story-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-red);
+      background: #fbe8e8;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+    .story-card h3 { font-size: 1.5rem; margin-bottom: 12px; color: var(--bg-dark); }
+    .story-card p { color: var(--text-muted); font-size: 0.96rem; }
+
+    /* ================= MENU ================= */
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+
+    .menu-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-card.in-view:hover { box-shadow: var(--shadow-lift); }
+
+    .menu-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .menu-card h3 { font-size: 1.55rem; color: var(--bg-dark); }
+    .price-tag {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--brand-red);
+      white-space: nowrap;
+    }
+    .menu-badge {
+      display: inline-block;
+      width: fit-content;
+      background: var(--brand-gold);
+      color: var(--bg-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+    .menu-card p { color: var(--text-muted); margin-bottom: 16px; }
+    .menu-list { margin: 0 0 22px 18px; color: var(--text-muted); font-size: 0.95rem; }
+
+    /* Interactive picture */
+    .menu-preview-wrapper {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      background: repeating-linear-gradient(-45deg, #f5e9dc, #f5e9dc 12px, #ebd9c6 12px, #ebd9c6 24px);
+      cursor: zoom-in;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+    }
+    .menu-preview-wrapper:hover { box-shadow: 0 16px 34px rgba(58, 8, 8, 0.28); }
+
+    .menu-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.0);
+      transform-origin: var(--zx, 50%) var(--zy, 50%);
+      opacity: 1;
+      transition: transform 0.5s var(--ease-out), opacity 0.3s ease-in-out, filter 0.3s ease;
+    }
+    .menu-preview-wrapper.is-hovered .menu-preview-img { transform: scale(1.18); }
+    .menu-preview-img.is-swapping { opacity: 0; filter: blur(4px); }
+
+    /* shine sweep */
+    .menu-preview-wrapper::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -80%;
+      width: 50%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-18deg);
+      pointer-events: none;
+    }
+    .menu-preview-wrapper.is-hovered::after { left: 130%; transition: left 0.8s ease; }
+
+    .photo-chip {
+      position: absolute;
+      left: 12px; bottom: 12px;
+      background: rgba(58, 8, 8, 0.82);
+      color: var(--brand-gold);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      z-index: 2;
+      transition: transform 0.3s var(--ease-out);
+    }
+    .photo-hint {
+      position: absolute;
+      right: 12px; top: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--brand-red-deep);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .menu-preview-wrapper.is-hovered .photo-hint { opacity: 1; transform: none; }
+
+    /* shown only if a photo file is missing */
+    .photo-missing {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: #6b4428;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .menu-preview-wrapper.no-photo .photo-missing { display: flex; }
+    .menu-preview-wrapper.no-photo .menu-preview-img { display: none; }
+
+    .sauce-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brand-red);
+      margin-bottom: 10px;
+    }
+    .sauce-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: auto; }
+    .sauce-btn {
+      padding: 12px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-soft);
+      background: #221c1c;
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .sauce-btn:hover { border-color: var(--brand-gold); transform: translateY(-3px); }
+    .sauce-btn:active { transform: scale(0.96); }
+    .sauce-btn.active {
+      background: var(--brand-gold);
+      color: var(--bg-dark);
+      border-color: var(--brand-gold);
+      box-shadow: 0 6px 14px rgba(245, 184, 46, 0.4);
+    }
+
+    /* ================= HOW TO ORDER ================= */
+    .steps-section { background: linear-gradient(135deg, var(--brand-red-deep), var(--bg-dark)); color: #fff; }
+    .steps-section .section-header h2 { color: var(--brand-gold); }
+    .steps-section .section-header p { color: #f2dfd0; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 36px; }
+    .step-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 26px;
+    }
+    .step-card.in-view:hover {
+      transform: translateY(-6px);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--brand-gold);
+    }
+    .step-num {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--brand-gold);
+      margin-bottom: 8px;
+    }
+    .step-card h3 { font-size: 1.2rem; margin-bottom: 8px; color: #fff; }
+    .step-card p { font-size: 0.94rem; color: #f3e3d4; }
+    .steps-cta { text-align: center; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ================= TEAM ================= */
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .team-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .team-card.in-view:hover { transform: translateY(-8px); box-shadow: var(--shadow-lift); }
+    .team-role { font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: var(--brand-red-deep); margin-top: 8px; }
+
+
+    .team-avatar {
+      width: 128px; height: 128px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: #fbe8e8;
+      border: 2px dashed var(--brand-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--brand-red);
+      transition: transform 0.4s var(--ease-out), background 0.3s ease;
+      overflow: hidden;
+      border-radius: 50%; /* keep if not already set */
+    }
+
+    .team-avatar img {
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+     /*object-position: center top; /* keeps heads/faces from getting cropped */
+     display: block;
+}
+
+
+    .team-card:hover .team-avatar { transform: scale(1.15) rotate(8deg); background: var(--brand-gold); color: var(--bg-dark); }
+
+    /* ================= READING & FOOTER ================= */
+    .reading-section { background: #f8ece0; border-top: 1px solid var(--border-soft); }
+    .reading-list {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-card);
+    }
+    .reading-list ul { margin-left: 20px; color: var(--text-muted); font-size: 0.94rem; }
+    .reading-list li { margin-bottom: 10px; }
+    .reading-list a { color: var(--brand-red); font-weight: 600; text-decoration: underline; }
+
+    footer { background: var(--bg-dark); color: #f3e3d4; padding: 36px 0; text-align: center; font-size: 0.92rem; }
+    .footer-links { display: flex; justify-content: center; gap: 20px; margin-bottom: 14px; flex-wrap: wrap; }
+    .footer-links a { color: var(--brand-gold); font-weight: 700; transition: opacity 0.2s ease, transform 0.2s ease; display: inline-block; }
+    .footer-links a:hover { opacity: 0.8; transform: translateY(-2px); }
+
+    /* ================= LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(30, 4, 4, 0.88);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      padding: 24px;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lightbox-inner {
+      position: relative;
+      max-width: min(920px, 100%);
+      transform: scale(0.85) translateY(20px);
+      transition: transform 0.45s var(--ease-out);
+    }
+    .lightbox.open .lightbox-inner { transform: none; }
+    .lightbox img {
+      display: block;
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: var(--radius-lg);
+      border: 3px solid var(--brand-gold);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+    }
+    .lightbox-caption {
+      text-align: center;
+      color: var(--brand-gold);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      margin-top: 12px;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: -16px; right: -16px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--brand-gold);
+      color: var(--bg-dark);
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .lightbox-close:hover { transform: rotate(90deg) scale(1.1); }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 900px) {
+      .hero-grid, .story-grid, .menu-grid { grid-template-columns: 1fr; }
+      .layers-grid, .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: 1fr; }
+      .reveal.from-left, .reveal.from-right { transform: translateY(34px); }
+    }
+    @media (max-width: 540px) {
+      .layers-grid, .team-grid { grid-template-columns: 1fr; }
+      .lightbox-close { top: -12px; right: -6px; }
+    }
+
+    /* Respect reduced-motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal, .hero-intro { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page transition curtain -->
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true">
+    <div class="curtain-logo">PRATAMEN</div>
+  </div>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Navigation -->
+  <header id="siteHeader">
+    <div class="container nav-bar">
+      <a href="#top" class="brand-logo">RAMEN</a>
+      <nav class="nav-links">
+        <a href="#wrap">The Wrap</a>
+        <a href="#story">Our Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#order">How to Order</a>
+        <a href="#team">Team</a>
+        <!-- INSERT WHATSAPP OR ORDER LINK BELOW -->
+        <a href="contact.html" class="btn btn-primary">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero">
+    <div class="hero-glow" id="heroGlow"></div>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge hero-intro" style="--i:0">Roti Prata x Ramen</div>
+        <h1 class="hero-intro" style="--i:1">Crunchy Outside, <span>Savory Inside.</span></h1>
+        <p class="hero-intro" style="--i:2">
+          A bold fusion of flaky roti paratha, a savoury omelet layer, hot &amp; spicy ramen and sausage rolled into one satisfying street-food bite.
+        </p>
+        <div class="hero-price hero-intro" style="--i:3">FROM RM 6.90</div>
+        <div class="hero-actions hero-intro" style="--i:4">
+          <!-- INSERT WHATSAPP ORDER LINK BELOW -->
+          <a href="order_with_sauce_options.html" class="btn btn-primary">Order Now</a>
+          <a href="#menu" class="btn btn-outline-light">View Menu</a>
+        </div>
+      </div>
+
+      <!-- PHOTO PLACEHOLDER 1 (Hero Banner Photo) -->
+      <div class="hero-intro" style="--i:2">
+        <div class="hero-visual">
+          <div class="photo-placeholder photo-hero" data-tilt>
+            Hero Photo Placeholder
+            <span>Replace this box with your own &lt;img src="your-hero-photo.jpg" alt="Pratamen Hero" /&gt;</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Meet the Pratamen Wrap -->
+  <section id="wrap">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Meet the Pratamen Wrap</h2>
+        <p>Paratha on the outside. Omelet around the filling. Ramen and sausage at the heart of it.</p>
+      </div>
+      <div class="layers-grid">
+        <div class="layer-card reveal" style="--d:0s">
+          <div class="layer-num">01</div>
+          <h3>Roti Paratha</h3>
+          <p>Flaky layered flatbread wrapping everything together for a crisp golden bite.</p>
+        </div>
+        <div class="layer-card reveal" style="--d:0.12s">
+          <div class="layer-num">02</div>
+          <h3>Omelette</h3>
+          <p>A savoury omelet layer wrapped snugly around the filling.</p>
+        </div>
+        <div class="layer-card reveal" style="--d:0.24s">
+          <div class="layer-num">03</div>
+          <h3>Hot &amp; Spicy Ramen</h3>
+          <p>Bold, flavorful noodles packed at the heart of the wrap.</p>
+        </div>
+        <div class="layer-card reveal" style="--d:0.36s">
+          <div class="layer-num">04</div>
+          <h3>Sausage</h3>
+          <p>Savory sausage center that completes every street-food bite.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fusion Story -->
+  <section id="story" class="story-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>A Fusion Built on Familiar Favourites</h2>
+      </div>
+      <div class="story-grid">
+        <article class="story-card reveal from-left">
+          <span class="story-tag">Paratha</span>
+          <h3>Layered flatbread</h3>
+          <p>
+            A 2022 historical review of Indian cuisine describes paratha as a flatbread made from layers of cooked dough. That layered character inspires Pratamen's flaky outer wrap.
+          </p>
+        </article>
+        <article class="story-card reveal from-right">
+          <span class="story-tag">Instant Ramen</span>
+          <h3>A convenient noodle innovation</h3>
+          <p>
+            Nissin Foods founder Momofuku Ando introduced Chicken Ramen in Japan on 25 August 1958. Instant noodles were developed around taste, convenience, affordability and safe preparation. Pratamen reimagines those familiar food elements as a portable, omelet-wrapped ramen and sausage filling.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Choose Your Pratamen -->
+  <section id="menu">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Choose Your Pratamen</h2>
+        <p>Available as a single wrap or an event &amp; party box for your next gathering.</p>
+      </div>
+      <div class="menu-grid">
+
+        <!-- Single Pack Card -->
+        <div class="menu-card reveal from-left" data-pack="single">
+          <div class="menu-preview-wrapper" data-tilt-img data-pack="single">
+            <img id="single-preview" src="single-spicy.jpg" alt="Single Pratamen Wrap - Spicy" class="menu-preview-img" />
+            <div class="photo-missing">Add <b>&nbsp;single-spicy.jpg&nbsp;</b> to see the photo</div>
+            <span class="photo-chip" id="single-chip">Spicy</span>
+            <span class="photo-hint">Click to enlarge</span>
+          </div>
+          <div class="menu-card-header">
+            <h3>Single Pratamen Wrap</h3>
+            <span class="price-tag">RM 6.90</span>
+          </div>
+          <p>Roti paratha wrapped around a savoury omelet layer, hot &amp; spicy ramen and sausage.</p>
+          <ul class="menu-list">
+            <li>Freshly rolled street-food pack</li>
+            <li>Hover or tap a sauce below to preview its photo</li>
+          </ul>
+
+          <div class="sauce-label">Sauce Options</div>
+          <div class="sauce-buttons">
+            <button type="button" class="sauce-btn active" data-pack="single" data-sauce="spicy">Spicy</button>
+            <button type="button" class="sauce-btn" data-pack="single" data-sauce="cheese">Cheese</button>
+            <button type="button" class="sauce-btn" data-pack="single" data-sauce="mayo">Mayo</button>
+          </div>
+        </div>
+
+        <!-- Event & Party Box Card -->
+        <div class="menu-card reveal from-right" data-pack="party" style="--d:0.12s">
+          <div class="menu-preview-wrapper" data-tilt-img data-pack="party">
+            <img id="party-preview" src="party-spicy.jpg" alt="Event &amp; Party Box - Spicy" class="menu-preview-img" />
+            <div class="photo-missing">Add <b>&nbsp;party-spicy.jpg&nbsp;</b> to see the photo</div>
+            <span class="photo-chip" id="party-chip">Spicy</span>
+            <span class="photo-hint">Click to enlarge</span>
+          </div>
+          <span class="menu-badge">22 PIECES</span>
+          <div class="menu-card-header">
+            <h3>Event &amp; Party Box</h3>
+            <span class="price-tag">RM 135.00</span>
+          </div>
+          <p>Built for gatherings, celebrations, and group cravings.</p>
+          <ul class="menu-list">
+            <li>22 Pratamen pieces neatly arranged in layers</li>
+            <li>Dipping sauces included — hover or tap a sauce to preview</li>
+          </ul>
+
+          <div class="sauce-label">Sauce Options</div>
+          <div class="sauce-buttons">
+            <button type="button" class="sauce-btn active" data-pack="party" data-sauce="spicy">Spicy</button>
+            <button type="button" class="sauce-btn" data-pack="party" data-sauce="cheese">Cheese</button>
+            <button type="button" class="sauce-btn" data-pack="party" data-sauce="mayo">Mayo</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- How to Order -->
+  <section id="order" class="steps-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>How to Order</h2>
+        <p>Three simple steps to get your Pratamen.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal" style="--d:0s">
+          <div class="step-num">01</div>
+          <h3>Contact Us</h3>
+          <p>Reach out via WhatsApp (+60 11-12451812) or Instagram (@PRATAMEN).</p>
+        </div>
+        <div class="step-card reveal" style="--d:0.15s">
+          <div class="step-num">02</div>
+          <h3>Choose Your Pack</h3>
+          <p>Select Single Pratamen Wrap or Event &amp; Party Box and confirm your quantity.</p>
+        </div>
+        <div class="step-card reveal" style="--d:0.3s">
+          <div class="step-num">03</div>
+          <h3>Confirm &amp; Collect</h3>
+          <p>Confirm sauce choice (Spicy, Cheese, or Mayo) and your collection or drop-off point.</p>
+        </div>
+      </div>
+      <div class="steps-cta reveal">
+        <!-- INSERT WHATSAPP LINK BELOW (e.g., https://wa.me/601112451812) -->
+        <a href="faq_corrected.html" class="btn btn-primary">FAQ</a>
+        <!-- INSERT INSTAGRAM LINK BELOW (e.g., https://instagram.com/pratamen) -->
+        <a href="#INSERT_INSTAGRAM_LINK_HERE" class="btn btn-outline-light">Follow @PRATAMEN</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section id="team">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>The Team Behind the Taste</h2>
+        <p>A student team bringing a bold food idea to life.</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card reveal" style="--d:0s">
+          <div class="team-avatar">photo</div>
+          <div class="team-role">CEO / Founder</div>
+        </div>
+        <div class="team-card reveal" style="--d:0.1s">
+          <div class="team-avatar">Photo</div>
+          <div class="team-role">Executive Manager</div>
+        </div>
+        <div class="team-card reveal" style="--d:0.2s">
+          <div class="team-avatar">Photo</div>
+          <div class="team-role">Head of Operations</div>
+        </div>
+        <div class="team-card reveal" style="--d:0.3s">
+          <div class="team-avatar">Photo</div>
+          <div class="team-role">Marketing Director</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Further Reading -->
+  <section class="reading-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Further Reading</h2>
+      </div>
+      <div class="reading-list reveal">
+        <ul>
+          <li>
+            <strong>Paratha &amp; Indian Food History:</strong> Mahapatra, S. (2022). "Evolution of Indian Cuisine," <em>Journal of Ethnic Foods</em>, 9, Article 15.
+            <!-- INSERT ARTICLE LINK BELOW -->
+            <a href="#INSERT_PARATHA_ARTICLE_LINK_HERE" target="_blank" rel="noopener">Read Article</a>
+          </li>
+          <li>
+            <strong>Instant Ramen History:</strong> Nissin Foods Group. "Our Founder — Momofuku Ando." Official company history.
+            <!-- INSERT NISSIN LINK BELOW -->
+            <a href="#INSERT_NISSIN_LINK_HERE" target="_blank" rel="noopener">Visit Source</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <!-- INSERT WHATSAPP LINK BELOW -->
+        <a href="#INSERT_WHATSAPP_LINK_HERE">WhatsApp: +60 11-12451812</a>
+        <!-- INSERT INSTAGRAM LINK BELOW -->
+        <a href="#INSERT_INSTAGRAM_LINK_HERE">Instagram: @PRATAMEN</a>
+      </div>
+      <p>&copy; 2026 Pratamen. Crunchy Outside, Savory Inside.</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">&times;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canHover = window.matchMedia("(hover: hover)").matches;
+  const body = document.body;
+  const curtain = document.getElementById("pageCurtain");
+
+  /* ============ PAGE TRANSITION ============ */
+  function revealPage() {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      body.classList.remove("is-leaving");
+      body.classList.add("is-ready");
+    }));
+  }
+  if (document.readyState === "complete") revealPage();
+  else window.addEventListener("load", revealPage);
+  // Safety: never leave the curtain stuck
+  setTimeout(revealPage, 2500);
+
+  // Back/forward cache: lift the curtain again when returning to this page
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) {
+      body.classList.remove("is-leaving");
+      body.classList.add("is-ready");
+    }
+  });
+
+  // Curtain drops, then navigate (only for same-site page links)
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#") || link.target === "_blank" ||
+        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (/^(mailto:|tel:|javascript:)/i.test(href)) return;
+
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.hash) return;
+
+    e.preventDefault();
+    if (prefersReduced) { location.href = link.href; return; }
+
+    // reset curtain above the screen, then slide it down
+    curtain.classList.add("pre-drop");
+    body.classList.remove("is-ready");
+    void curtain.offsetWidth;
+    curtain.classList.remove("pre-drop");
+    body.classList.add("is-leaving");
+    setTimeout(() => { location.href = link.href; }, 600);
+  });
+
+  /* ============ SCROLL: progress, header, active link ============ */
+  const progress = document.getElementById("scrollProgress");
+  const header = document.getElementById("siteHeader");
+  const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+  const sections = navLinks
+    .map((a) => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+
+  function onScroll() {
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    progress.style.transform = "scaleX(" + (max > 0 ? h.scrollTop / max : 0) + ")";
+    header.classList.toggle("scrolled", h.scrollTop > 20);
+
+    const probe = h.scrollTop + 140;
+    let current = null;
+    sections.forEach((s) => { if (s.offsetTop <= probe) current = s; });
+    navLinks.forEach((a) => {
+      a.classList.toggle("active", current && a.getAttribute("href") === "#" + current.id);
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ============ SCROLL REVEAL ============ */
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !prefersReduced) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("in-view"));
+  }
+
+  /* ============ BUTTON RIPPLE ============ */
+  document.querySelectorAll(".btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const r = document.createElement("span");
+      r.className = "ripple";
+      r.style.width = r.style.height = size + "px";
+      r.style.left = e.clientX - rect.left - size / 2 + "px";
+      r.style.top = e.clientY - rect.top - size / 2 + "px";
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    });
+  });
+
+  /* ============ HERO: glow follows cursor + 3D tilt ============ */
+  const hero = document.querySelector(".hero");
+  const glow = document.getElementById("heroGlow");
+  if (canHover && !prefersReduced) {
+    hero.addEventListener("mousemove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = e.clientX - r.left - 210;
+      const y = e.clientY - r.top - 210;
+      glow.style.transform = "translate(" + x + "px," + y + "px)";
+      glow.style.left = "0"; glow.style.top = "0";
+    });
+
+    document.querySelectorAll("[data-tilt]").forEach((el) => {
+      el.style.transition = "transform 0.2s ease-out";
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = "perspective(900px) rotateY(" + px * 10 + "deg) rotateX(" + -py * 10 + "deg) scale(1.02)";
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+    });
+  }
+
+  /* ============ INTERACTIVE MENU PICTURES ============ */
+  const saucePhotos = {
+    single: {
+      spicy:  { src: "single-spicy.jpg",  alt: "Single Pratamen Wrap - Spicy",  label: "Spicy" },
+      cheese: { src: "single-cheese.jpg", alt: "Single Pratamen Wrap - Cheese", label: "Cheese" },
+      mayo:   { src: "single-mayo.jpg",   alt: "Single Pratamen Wrap - Mayo",   label: "Mayo" }
+    },
+    party: {
+      spicy:  { src: "party-spicy.jpg",  alt: "Event & Party Box - Spicy",  label: "Spicy" },
+      cheese: { src: "party-cheese.jpg", alt: "Event & Party Box - Cheese", label: "Cheese" },
+      mayo:   { src: "party-mayo.jpg",   alt: "Event & Party Box - Mayo",   label: "Mayo" }
+    }
+  };
+
+  // Preload so swaps feel instant
+  Object.values(saucePhotos).forEach((set) =>
+    Object.values(set).forEach((p) => { const i = new Image(); i.src = p.src; })
+  );
+
+  const selectedSauces = { single: "spicy", party: "spicy" };
+  const hoverTimers = { single: null, party: null };
+  const swapTimers = { single: null, party: null };
+
+  function getEls(pack) {
+    const img = document.getElementById(pack + "-preview");
+    const chip = document.getElementById(pack + "-chip");
+    const wrapper = img ? img.closest(".menu-preview-wrapper") : null;
+    return { img, chip, wrapper };
+  }
+
+  function applyPhoto(pack, sauce) {
+    const { img, chip, wrapper } = getEls(pack);
+    const data = saucePhotos[pack] && saucePhotos[pack][sauce];
+    if (!img || !data) return;
+
+    if (chip) chip.textContent = data.label;
+    if (img.getAttribute("src") === data.src) return;
+
+    clearTimeout(swapTimers[pack]);
+    img.classList.add("is-swapping");
+    swapTimers[pack] = setTimeout(() => {
+      wrapper.classList.remove("no-photo");
+      img.src = data.src;
+      img.alt = data.alt;
+      // fade back in once the new image is ready
+      const done = () => img.classList.remove("is-swapping");
+      if (img.complete) done();
+      else { img.onload = done; img.onerror = done; }
+    }, 180);
+  }
+
+  // Missing photo fallback
+  document.querySelectorAll(".menu-preview-img").forEach((img) => {
+    img.addEventListener("error", () => {
+      const w = img.closest(".menu-preview-wrapper");
+      const msg = w.querySelector(".photo-missing b");
+      if (msg) msg.textContent = "\u00A0" + img.getAttribute("src") + "\u00A0";
+      w.classList.add("no-photo");
+    });
+  });
+
+  // Sauce buttons: hover previews, click selects
+  document.querySelectorAll(".sauce-btn").forEach((btn) => {
+    const pack = btn.dataset.pack;
+    const sauce = btn.dataset.sauce;
+
+    btn.addEventListener("mouseenter", () => {
+      if (!canHover) return;
+      clearTimeout(hoverTimers[pack]);
+      hoverTimers[pack] = setTimeout(() => applyPhoto(pack, sauce), 120);
+    });
+    btn.addEventListener("mouseleave", () => {
+      clearTimeout(hoverTimers[pack]);
+      applyPhoto(pack, selectedSauces[pack]);
+    });
+    btn.addEventListener("click", () => {
+      clearTimeout(hoverTimers[pack]);
+      selectedSauces[pack] = sauce;
+      applyPhoto(pack, sauce);
+      btn.closest(".menu-card").querySelectorAll(".sauce-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  // Photo hover: zoom follows the cursor + subtle 3D tilt
+  document.querySelectorAll("[data-tilt-img]").forEach((wrap) => {
+    if (!canHover || prefersReduced) return;
+    const img = wrap.querySelector(".menu-preview-img");
+
+    wrap.addEventListener("mouseenter", () => wrap.classList.add("is-hovered"));
+    wrap.addEventListener("mousemove", (e) => {
+      const r = wrap.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      img.style.setProperty("--zx", px * 100 + "%");
+      img.style.setProperty("--zy", py * 100 + "%");
+      wrap.style.setProperty("--ry", (px - 0.5) * 8 + "deg");
+      wrap.style.setProperty("--rx", (0.5 - py) * 8 + "deg");
+    });
+    wrap.addEventListener("mouseleave", () => {
+      wrap.classList.remove("is-hovered");
+      wrap.style.setProperty("--rx", "0deg");
+      wrap.style.setProperty("--ry", "0deg");
+      img.style.setProperty("--zx", "50%");
+      img.style.setProperty("--zy", "50%");
+    });
+  });
+
+  /* ============ LIGHTBOX ============ */
+  const lightbox = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lightboxImg");
+  const lbCaption = document.getElementById("lightboxCaption");
+  const lbClose = document.getElementById("lightboxClose");
+
+  function openLightbox(wrap) {
+    const img = wrap.querySelector(".menu-preview-img");
+    if (wrap.classList.contains("no-photo")) return;
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    lbCaption.textContent = img.alt;
+    lightbox.classList.add("open");
+    body.style.overflow = "hidden";
+    lbClose.focus();
+  }
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+    body.style.overflow = "";
+  }
+
+  document.querySelectorAll(".menu-preview-wrapper").forEach((wrap) => {
+    wrap.addEventListener("click", () => openLightbox(wrap));
+  });
+  lbClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRATAMEN | Contact Us</title>
+
+  <style>
+    :root {
+      --cheddar: #ffb81c;
+      --cheddar-deep: #f08a00;
+      --cheddar-soft: #ffe08a;
+      --cream: #fff6d9;
+      --brown: #4a2a05;
+      --brown-soft: #6b4a1c;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd34d 0%, var(--cheddar) 45%, var(--cheddar-deep) 100%);
+      background-attachment: fixed;
+      color: var(--brown);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* ============ PAGE TRANSITION ============ */
+    .page-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #5a3207, #a85a00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(0);
+      transition: transform 0.7s var(--ease-out);
+      pointer-events: none;
+    }
+    .page-curtain::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -2px;
+      height: 6px;
+      background: var(--cheddar);
+    }
+    .curtain-logo {
+      font-weight: 800;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      letter-spacing: 6px;
+      color: var(--cheddar-soft);
+      animation: pulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(0.96); opacity: 0.8; }
+      to   { transform: scale(1.04); opacity: 1; }
+    }
+    body.is-ready .page-curtain { transform: translateY(-101%); }
+    body.is-leaving .page-curtain {
+      transition: transform 0.55s var(--ease-out);
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .page-curtain.pre-drop { transform: translateY(-101%) !important; transition: none !important; }
+
+    /* ============ FLOATING BACKGROUND SHAPES ============ */
+    .bg-shapes {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      transition: transform 0.5s ease-out;
+    }
+    .shape i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      animation: drift 9s ease-in-out infinite alternate;
+    }
+    .s1 { width: 240px; height: 240px; top: -60px; left: -70px; }
+    .s1 i { background: rgba(255, 255, 255, 0.22); }
+    .s2 { width: 160px; height: 160px; top: 18%; right: -40px; }
+    .s2 i { background: rgba(255, 140, 0, 0.28); animation-duration: 11s; }
+    .s3 { width: 300px; height: 300px; bottom: -110px; left: 12%; }
+    .s3 i { background: rgba(255, 244, 190, 0.3); animation-duration: 13s; }
+    .s4 { width: 110px; height: 110px; bottom: 16%; right: 14%; }
+    .s4 i { background: rgba(255, 255, 255, 0.25); animation-duration: 8s; }
+    .s5 { width: 70px; height: 70px; top: 42%; left: 8%; }
+    .s5 i { background: rgba(240, 138, 0, 0.3); animation-duration: 7s; }
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(14px, -22px) scale(1.08); }
+    }
+
+    /* ============ CARD ============ */
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      text-align: center;
+      padding: 45px 28px;
+      background: var(--cream);
+      border: 1px solid #f0c75a;
+      border-radius: 18px;
+      box-shadow: 0 25px 60px rgba(120, 60, 0, 0.35);
+      overflow: hidden;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+    }
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%),
+                  rgba(255, 184, 28, 0.35), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .container.is-hovered::before { opacity: 1; }
+    .container > * { position: relative; }
+
+    /* Entrance */
+    .rise { opacity: 0; transform: translateY(28px); }
+    body.is-ready .rise {
+      animation: rise 0.8s var(--ease-out) forwards;
+      animation-delay: calc(0.35s + var(--i, 0) * 0.1s);
+    }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+
+    .logo {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      margin-bottom: 12px;
+      color: #b85400;
+    }
+    .logo span {
+      display: inline-block;
+      transition: transform 0.3s var(--ease-out), color 0.3s ease;
+    }
+    .logo span:hover { transform: translateY(-8px) rotate(-6deg); color: var(--cheddar-deep); }
+
+    .subtitle {
+      color: #9a6a1f;
+      font-size: 13px;
+      letter-spacing: 3px;
+      margin-bottom: 38px;
+    }
+
+    .description {
+      font-size: 15px;
+      color: var(--brown-soft);
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .contact-button {
+      position: relative;
+      overflow: hidden;
+      display: block;
+      width: 100%;
+      padding: 17px;
+      margin: 15px 0;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    .whatsapp {
+      background: #25D366;
+      color: #111;
+    }
+
+    .instagram {
+      background: var(--brown);
+      color: var(--cheddar-soft);
+    }
+
+    .thread {
+      background: #353535;
+      color:rgba(255, 255, 255, 0.55)
+    }
+
+    .youtube {
+      background: #ff0000;
+      color:rgb(255, 255, 255)
+    }
+
+    .contact-button:hover {
+      transform: translateY(-4px);
+      opacity: 0.95;
+      box-shadow: 0 12px 24px rgba(120, 60, 0, 0.3);
+    }
+    .contact-button:active { transform: translateY(0) scale(0.97); }
+
+    /* shine sweep */
+    .contact-button::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -80%;
+      width: 50%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: skewX(-18deg);
+      pointer-events: none;
+    }
+    .contact-button:hover::after { left: 130%; transition: left 0.7s ease; }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: scale(0);
+      animation: ripple 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+    .divider {
+      width: 45px;
+      height: 2px;
+      background: var(--cheddar-deep);
+      margin: 30px auto;
+      transform-origin: center;
+    }
+    body.is-ready .divider { animation: grow 0.9s var(--ease-out) 0.7s both; }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    .footer {
+      color: #8a6528;
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 38px 23px;
+      }
+
+      .logo {
+        font-size: 32px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .rise { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Page transition curtain -->
+  <div class="page-curtain" id="pageCurtain" aria-hidden="true">
+    <div class="curtain-logo">PRATAMEN</div>
+  </div>
+
+  <!-- Soft floating shapes -->
+  <div class="bg-shapes" aria-hidden="true">
+    <div class="shape s1" data-depth="18"><i></i></div>
+    <div class="shape s2" data-depth="-26"><i></i></div>
+    <div class="shape s3" data-depth="14"><i></i></div>
+    <div class="shape s4" data-depth="-32"><i></i></div>
+    <div class="shape s5" data-depth="24"><i></i></div>
+  </div>
+
+  <main class="container" id="card">
+
+    <h1 class="logo rise" style="--i:0" id="logo">PRATAMEN</h1>
+
+    <p class="subtitle rise" style="--i:1">GET IN TOUCH</p>
+
+    <p class="description rise" style="--i:2">
+      Welcome to PRATAMEN.<br>
+      Connect with us through our official
+      social media channels.
+    </p>
+
+    <div class="divider"></div>
+
+    <a
+      class="contact-button whatsapp rise"
+      style="--i:4"
+      href="https://wa.me/601112451812"
+      target="_blank"
+      rel="noopener noreferrer">
+      WhatsApp Us
+    </a>
+    
+    <a
+      class="contact-button instagram rise"
+      style="--i:5"
+      href="https://www.instagram.com/wszzaaaa/"
+      target="_blank"
+      rel="noopener noreferrer">
+      Follow Us on Instagram
+    </a>
+
+    <a
+      class="contact-button thread rise"
+      style="--i:6"
+      href=""
+      target="_blank"
+      rel="nooper noreferrer">
+      Follow us on Thread 
+    </a>
+
+    <a
+      class="contact-button youtube rise"
+      style="--i:7"
+      href=""
+      target="_blank"
+      rel="nooper noreferrer">
+      Subscribe us on Youtube 
+    </a>
+
+
+    <p class="footer rise" style="--i:6">
+      © 2026 PRATAMEN. ALL RIGHTS RESERVED.
+    </p>
+
+  </main>
+
+<script>
+(function () {
+  var body = document.body;
+  var curtain = document.getElementById("pageCurtain");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canHover = window.matchMedia("(hover: hover)").matches;
+
+  /* ---------- Page transition ---------- */
+  function revealPage() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        body.classList.remove("is-leaving");
+        body.classList.add("is-ready");
+      });
+    });
+  }
+  if (document.readyState === "complete") revealPage();
+  else window.addEventListener("load", revealPage);
+  setTimeout(revealPage, 2500);
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { body.classList.remove("is-leaving"); body.classList.add("is-ready"); }
+  });
+
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest("a[href]");
+    if (!link) return;
+    var href = link.getAttribute("href");
+    if (!href || href.charAt(0) === "#" || link.target === "_blank" ||
+        e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (/^(mailto:|tel:|javascript:)/i.test(href)) return;
+    var url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    e.preventDefault();
+    if (reduced) { location.href = link.href; return; }
+    curtain.classList.add("pre-drop");
+    body.classList.remove("is-ready");
+    void curtain.offsetWidth;
+    curtain.classList.remove("pre-drop");
+    body.classList.add("is-leaving");
+    setTimeout(function () { location.href = link.href; }, 600);
+  });
+
+  /* ---------- Logo letters (text unchanged, just split for hover) ---------- */
+  var logo = document.getElementById("logo");
+  var text = logo.textContent;
+  logo.setAttribute("aria-label", text);
+  logo.textContent = "";
+  text.split("").forEach(function (ch) {
+    var s = document.createElement("span");
+    s.textContent = ch;
+    s.setAttribute("aria-hidden", "true");
+    logo.appendChild(s);
+  });
+
+  /* ---------- Button ripple ---------- */
+  document.querySelectorAll(".contact-button").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      var r = btn.getBoundingClientRect();
+      var size = Math.max(r.width, r.height);
+      var d = document.createElement("span");
+      d.className = "ripple";
+      d.style.width = d.style.height = size + "px";
+      d.style.left = e.clientX - r.left - size / 2 + "px";
+      d.style.top = e.clientY - r.top - size / 2 + "px";
+      btn.appendChild(d);
+      setTimeout(function () { d.remove(); }, 600);
+    });
+  });
+
+  /* ---------- Card tilt + glow, background parallax ---------- */
+  if (canHover && !reduced) {
+    var card = document.getElementById("card");
+    var shapes = document.querySelectorAll(".shape");
+
+    card.addEventListener("mouseenter", function () { card.classList.add("is-hovered"); });
+    card.addEventListener("mousemove", function (e) {
+      var r = card.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--ry", (px - 0.5) * 8 + "deg");
+      card.style.setProperty("--rx", (0.5 - py) * 8 + "deg");
+      card.style.setProperty("--mx", px * 100 + "%");
+      card.style.setProperty("--my", py * 100 + "%");
+    });
+    card.addEventListener("mouseleave", function () {
+      card.classList.remove("is-hovered");
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+
+    document.addEventListener("mousemove", function (e) {
+      var nx = e.clientX / window.innerWidth - 0.5;
+      var ny = e.clientY / window.innerHeight - 0.5;
+      shapes.forEach(function (s) {
+        var d = parseFloat(s.dataset.depth) || 0;
+        s.style.transform = "translate(" + nx * d + "px," + ny * d + "px)";
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie - Food Ordering</title>
+<style>
+:root{
+ --cream:#fffcf0;
+ --mayo:#f8f0cf;
+ --butter:#f1dd93;
+ --gold:#e2b53a;
+ --gold-soft:#eac655;
+ --gold-deep:#8f6a06;
+ --ink:#3d3516;
+ --muted:#6f6641;
+ --line:#eadfae;
+ --ease-out:cubic-bezier(0.22,1,0.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:Arial,sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+/* ============ PAGE TRANSITION ============ */
+.page-curtain{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#fff7d6,#f1dd93);display:flex;align-items:center;justify-content:center;transform:translateY(0);transition:transform .7s var(--ease-out);pointer-events:none}
+.page-curtain::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:6px;background:var(--gold)}
+.curtain-logo{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;color:var(--gold-deep);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(.96);opacity:.8}to{transform:scale(1.04);opacity:1}}
+body.is-ready .page-curtain{transform:translateY(-101%)}
+body.is-leaving .page-curtain{transition:transform .55s var(--ease-out);transform:translateY(0);pointer-events:all}
+.page-curtain.pre-drop{transform:translateY(-101%)!important;transition:none!important}
+
+.scroll-progress{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),#f6dc8a);z-index:200}
+
+/* ============ HEADER ============ */
+header{background:rgba(255,252,240,.93);backdrop-filter:blur(8px);padding:18px 7%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #5a460a14;position:sticky;top:0;z-index:5;transition:padding .3s ease,box-shadow .3s ease}
+header.scrolled{padding-top:11px;padding-bottom:11px;box-shadow:0 8px 24px #5a460a26}
+.logo{font-size:25px;font-weight:800;color:var(--gold-deep);transition:transform .25s var(--ease-out);display:inline-block}
+.logo:hover{transform:scale(1.06) rotate(-2deg)}
+nav{display:flex;gap:20px;align-items:center}
+nav a:not(.btn-link){position:relative;font-weight:600;color:var(--muted)}
+nav a:not(.btn-link)::after{content:"";position:absolute;left:0;bottom:-3px;width:100%;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease-out)}
+nav a:not(.btn-link):hover{color:var(--gold-deep)}
+nav a:not(.btn-link):hover::after{transform:scaleX(1);transform-origin:left}
+
+/* ============ BUTTONS ============ */
+button{position:relative;overflow:hidden;cursor:pointer;border:0;border-radius:9px;padding:11px 17px;font-weight:600;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(0) scale(.96)}
+.primary{background:var(--gold);color:var(--ink);box-shadow:0 5px 14px #e2b53a55}
+.primary:hover{background:var(--gold-soft);box-shadow:0 9px 20px #e2b53a77}
+.secondary{background:#f4e8b8;color:#7a5c06}
+.secondary:hover{background:#efdf9c}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.6);transform:scale(0);animation:ripple .6s ease-out forwards;pointer-events:none}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.bump{animation:bump .4s var(--ease-out)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+/* ============ HERO ============ */
+.hero{position:relative;overflow:hidden;padding:65px 8%;background:linear-gradient(135deg,#fff8d9,#f8eab8);display:flex;align-items:center;justify-content:space-between;gap:25px}
+.hero-blob{position:absolute;border-radius:50%;pointer-events:none;transition:transform .5s ease-out}
+.hero-blob i{display:block;width:100%;height:100%;border-radius:50%;animation:drift 10s ease-in-out infinite alternate}
+.b1{width:260px;height:260px;top:-90px;left:-70px}.b1 i{background:rgba(255,255,255,.55)}
+.b2{width:180px;height:180px;bottom:-60px;left:38%}.b2 i{background:rgba(226,181,58,.22);animation-duration:12s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(14px,-20px) scale(1.08)}}
+.hero>div{position:relative}
+.hero h1{font-size:clamp(35px,5vw,58px);margin-bottom:15px;color:var(--ink)}
+.hero p{color:var(--muted);line-height:1.7;margin-bottom:20px}
+
+.intro{opacity:0;transform:translateY(26px)}
+body.is-ready .intro{animation:introIn .9s var(--ease-out) forwards;animation-delay:calc(.35s + var(--i,0)*.12s)}
+@keyframes introIn{to{opacity:1;transform:none}}
+
+.hero-img-wrap{width:40%;max-width:400px;border-radius:20px;overflow:hidden;cursor:zoom-in;position:relative;background:linear-gradient(135deg,#f8f0cf,#f1dd93);box-shadow:0 18px 40px #5a460a30;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .3s ease;animation:floaty 6s ease-in-out infinite}
+@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.hero-img-wrap img{display:block;width:100%;border-radius:20px;object-fit:cover}
+
+/* shared interactive-picture behaviour */
+.zoomable img{transition:transform .5s var(--ease-out);transform-origin:var(--zx,50%) var(--zy,50%)}
+.zoomable.is-hovered img{transform:scale(1.15)}
+.zoomable::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-18deg);pointer-events:none}
+.zoomable.is-hovered::after{left:130%;transition:left .8s ease}
+.zoom-icon{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,252,240,.92);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;opacity:0;transform:scale(.8);transition:opacity .3s ease,transform .3s var(--ease-out);z-index:2}
+.zoomable.is-hovered .zoom-icon{opacity:1;transform:none}
+
+/* ============ SECTIONS ============ */
+section{padding:45px 7%}
+.section-title{font-size:27px;margin-bottom:24px;color:var(--ink)}
+
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out),box-shadow .3s ease;transition-delay:var(--d,0s)}
+.reveal.in-view{opacity:1;transform:none}
+
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px}
+.food-card{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 4px 15px #5a460a12;border:1px solid var(--line)}
+.food-card.in-view:hover{transform:translateY(-8px);box-shadow:0 18px 38px #5a460a2b}
+.img-wrap{position:relative;overflow:hidden;cursor:zoom-in;background:linear-gradient(135deg,#f8f0cf,#f1dd93);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.food-card img{display:block;width:100%;height:165px;object-fit:cover}
+.food-info{padding:17px}
+.food-info p{color:#7d734b;font-size:14px;margin:8px 0 15px}
+.food-bottom{display:flex;justify-content:space-between;align-items:center}
+.price{font-weight:800;color:var(--gold-deep);font-size:18px}
+
+.order-area{background:var(--mayo)}
+.order-box{max-width:650px;margin:auto;background:#fffdf4;padding:25px;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 30px #5a460a14}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 16px;border:1px solid #e3d79e;border-radius:8px;font:inherit;background:#fff;color:var(--ink);transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px #e2b53a33}
+label{font-weight:600;font-size:14px}
+.cart-line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.cart-line.new{animation:lineIn .5s var(--ease-out)}
+@keyframes lineIn{from{opacity:0;transform:translateX(-16px);background:#f1dd9366}to{opacity:1;transform:none}}
+.cart-line button{padding:5px 9px}
+.total{font-size:21px;font-weight:800;text-align:right;margin:20px 0}
+.full{width:100%;padding:15px}
+footer{text-align:center;padding:25px;color:#8b8052}
+.hidden{display:none!important}
+
+/* ============ ADMIN ============ */
+#admin{min-height:100vh;background:#f6f1da;padding:25px 5%}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-bottom:25px}
+.stat,.order-card{background:#fffdf4;padding:20px;border-radius:12px}
+.stat{transition:transform .25s var(--ease-out),box-shadow .25s ease;border:1px solid var(--line)}
+.stat:hover{transform:translateY(-4px);box-shadow:0 12px 26px #5a460a22}
+.stat h2{font-size:27px;margin-top:10px;color:var(--gold-deep)}
+.order-card{margin-bottom:15px;border:1px solid var(--line);animation:lineIn .5s var(--ease-out)}
+.order-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order-card p{margin:10px 0;color:#5a5130;line-height:1.5}
+.status{padding:7px;border-radius:7px;background:#f6e6a6}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:12px;color:#8b8052}
+
+/* ============ LIGHTBOX ============ */
+.lightbox{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(61,53,22,.82);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease;padding:24px}
+.lightbox.open{opacity:1;visibility:visible}
+.lightbox-inner{position:relative;max-width:min(900px,100%);transform:scale(.85) translateY(20px);transition:transform .45s var(--ease-out)}
+.lightbox.open .lightbox-inner{transform:none}
+.lightbox img{display:block;max-width:100%;max-height:78vh;border-radius:18px;border:3px solid var(--gold);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.lightbox-caption{text-align:center;color:#f6e7ad;font-size:1.05rem;font-weight:600;margin-top:12px}
+.lightbox-close{position:absolute;top:-16px;right:-16px;width:40px;height:40px;border-radius:50%;padding:0;background:var(--gold);color:var(--ink);font-size:1.3rem;font-weight:800}
+.lightbox-close:hover{transform:rotate(90deg) scale(1.1)}
+
+@media(max-width:600px){
+ header{padding:15px 4%}nav{gap:8px}
+ .hero{flex-direction:column;text-align:center;padding:45px 6%}
+ .hero-img-wrap{width:100%}
+ section{padding:35px 5%}
+ .lightbox-close{top:-12px;right:-6px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .reveal,.intro{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Page transition curtain -->
+<div class="page-curtain" id="pageCurtain" aria-hidden="true"><div class="curtain-logo">Pratamen.</div></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header id="siteHeader">
+ <div class="logo">🍽 Pratamen.</div>
+ <nav>
+  <a href="#menu">Menu</a>
+  <a href="#checkout">Order</a>
+  <button class="primary" onclick="showCart()">Cart (<span id="cartCount">0</span>)</button>
+ </nav>
+</header>
+
+<main id="customer">
+ <div class="hero" id="hero">
+  <div class="hero-blob b1" data-depth="22"><i></i></div>
+  <div class="hero-blob b2" data-depth="-30"><i></i></div>
+  <div>
+   <h1 class="intro" style="--i:0">Delicious food,<br>delivered to you.</h1>
+   <p class="intro" style="--i:1">Freshly prepared meals. Easy ordering.<br>Your favourite food, just a few clicks away.</p>
+   <a href="#menu" class="intro" style="--i:2;display:inline-block"><button class="primary">Explore Menu →</button></a>
+  </div>
+  <div class="hero-img-wrap zoomable intro" style="--i:1" data-tilt data-zoom>
+   <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=700" alt="Delicious food">
+   <span class="zoom-icon" aria-hidden="true">⤢</span>
+  </div>
+ </div>
+
+ <section id="menu">
+  <h2 class="section-title reveal">Our Menu 🍴</h2>
+  <div class="menu" id="foodMenu"></div>
+ </section>
+
+ <section class="order-area" id="checkout">
+  <div class="order-box reveal">
+   <h2 class="section-title">Your Order 🛒</h2>
+   <div id="cartItems">Your cart is empty.</div>
+   <div class="total">Total: RM <span id="total">0.00</span></div>
+
+   <h3 style="margin:25px 0 15px">Customer Information</h3>
+   <form id="orderForm">
+    <label>Full Name *</label>
+    <input id="name" placeholder="Enter your full name" required>
+
+    <label>Phone Number *</label>
+    <input id="phone" type="tel" placeholder="e.g. 0123456789" required>
+
+    <label>Delivery Address *</label>
+    <textarea id="address" rows="3" placeholder="Enter your complete address" required></textarea>
+
+    <label>Additional Notes (Optional)</label>
+    <textarea id="notes" rows="2" placeholder="Any special instructions?"></textarea>
+
+    <button class="primary full" type="submit">Place Order</button>
+   </form>
+   <p class="small" style="margin-top:12px">Please check your information before submitting.</p>
+  </div>
+ </section>
+</main>
+
+<!-- ADMIN LOGIN -->
+<div id="loginPage" class="hidden" style="padding:70px 20px;text-align:center">
+ <div class="order-box">
+  <h2>🔐 Admin Login</h2>
+  <p style="margin:15px">Enter your admin password.</p>
+  <input id="password" type="password" placeholder="Admin password">
+  <button class="primary full" onclick="login()">Login</button>
+  <button class="secondary full" style="margin-top:10px" onclick="backHome()">Back to website</button>
+  <p id="loginError" style="color:red;margin-top:12px"></p>
+ </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="admin" class="hidden">
+ <div class="admin-head">
+  <div>
+   <h1>📊 Admin Dashboard</h1>
+   <p style="color:#7d734b;margin-top:8px">Manage your customer orders</p>
+  </div>
+  <div>
+   <button class="secondary" onclick="backHome()">Customer Website</button>
+   <button class="primary" onclick="logout()">Logout</button>
+  </div>
+ </div>
+
+ <div class="stats">
+  <div class="stat">Total Orders<h2 id="orderCount">0</h2></div>
+  <div class="stat">Pending Orders<h2 id="pendingCount">0</h2></div>
+  <div class="stat">Total Revenue<h2 id="revenue">RM 0</h2></div>
+ </div>
+
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+  <h2>Customer Orders</h2>
+  <button class="secondary" onclick="renderOrders()">↻ Refresh</button>
+ </div>
+ <div id="ordersList"></div>
+</div>
+
+<footer>© 2026 Pratamen. Made with Passion</footer>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+ <div class="lightbox-inner">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">&times;</button>
+  <img id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+ </div>
+</div>
+
+<script>
+// EDIT YOUR FOOD MENU HERE
+const foods = [
+ {id:1,name:"Single Pratamen Wrap",price:6.90,desc:"Classic Ramen",img:"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=500"},
+ {id:2,name:"Event & Party Box",price:135.00,desc:"Best for Party",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500"}
+];
+
+let cart = [];
+let newItemId = null;
+
+function renderMenu(){
+ document.getElementById("foodMenu").innerHTML=foods.map((f,i)=>`
+ <div class="food-card reveal" style="--d:${i*0.12}s">
+  <div class="img-wrap zoomable" data-tilt-img data-zoom>
+   <img src="${f.img}" alt="${f.name}" onerror="this.style.display='none'">
+   <span class="zoom-icon" aria-hidden="true">⤢</span>
+  </div>
+  <div class="food-info">
+   <h3>${f.name}</h3>
+   <p>${f.desc}</p>
+   <div class="food-bottom">
+    <span class="price">RM ${f.price.toFixed(2)}</span>
+    <button class="primary" onclick="addToCart(${f.id})">+ Add</button>
+   </div>
+  </div>
+ </div>`).join("");
+ bindPictures(document.getElementById("foodMenu"));
+ observeReveals();
+ bindRipples(document.getElementById("foodMenu"));
+}
+
+function addToCart(id){
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else {cart.push({...foods.find(x=>x.id===id),qty:1});newItemId=id;}
+ updateCart();
+ const c=document.getElementById("cartCount");
+ c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
+ c.style.display="inline-block";
+}
+
+function updateCart(){
+ let count=cart.reduce((s,x)=>s+x.qty,0);
+ let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ document.getElementById("cartCount").textContent=count;
+ document.getElementById("total").textContent=total.toFixed(2);
+
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(x=>`
+ <div class="cart-line${x.id===newItemId?" new":""}">
+  <div><b>${x.name}</b><br><span class="small">RM ${x.price.toFixed(2)} each</span></div>
+  <div>
+   <button class="secondary" onclick="changeQty(${x.id},-1)">−</button>
+   ${x.qty}
+   <button class="secondary" onclick="changeQty(${x.id},1)">+</button>
+  </div>
+  <b>RM ${(x.price*x.qty).toFixed(2)}</b>
+ </div>`).join(""):"Your cart is empty.";
+ newItemId=null;
+ bindRipples(document.getElementById("cartItems"));
+}
+
+function changeQty(id,n){
+ let item=cart.find(x=>x.id===id);
+ item.qty+=n;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ updateCart();
+}
+
+function showCart(){
+ document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ if(!cart.length){alert("Please add food to your cart first!");return;}
+
+ const order={
+  id:"ORD-"+Date.now(),
+  date:new Date().toLocaleString(),
+  name:document.getElementById("name").value,
+  phone:document.getElementById("phone").value,
+  address:document.getElementById("address").value,
+  notes:document.getElementById("notes").value,
+  items:cart.map(x=>({...x})),
+  total:cart.reduce((s,x)=>s+x.price*x.qty,0),
+  status:"Pending"
+ };
+
+ let orders=JSON.parse(localStorage.getItem("foodOrders")||"[]");
+ orders.unshift(order);
+ localStorage.setItem("foodOrders",JSON.stringify(orders));
+
+ alert("Order successfully placed! Your order ID is "+order.id);
+ cart=[];
+ updateCart();
+ this.reset();
+});
+
+// ADMIN: Demo password. Change before testing.
+const ADMIN_PASSWORD="admin123";
+
+function openAdmin(){
+ document.getElementById("customer").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+ document.getElementById("admin").classList.add("hidden");
+}
+
+function login(){
+ if(document.getElementById("password").value===ADMIN_PASSWORD){
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("admin").classList.remove("hidden");
+  renderOrders();
+ }else{
+  document.getElementById("loginError").textContent="Incorrect password!";
+ }
+}
+
+function renderOrders(){
+ let orders=JSON.parse(localStorage.getItem("foodOrders")||"[]");
+ document.getElementById("orderCount").textContent=orders.length;
+ document.getElementById("pendingCount").textContent=orders.filter(o=>o.status==="Pending").length;
+ document.getElementById("revenue").textContent="RM "+orders.filter(o=>o.status!=="Cancelled").reduce((s,o)=>s+o.total,0).toFixed(2);
+
+ document.getElementById("ordersList").innerHTML=orders.length?orders.map(o=>`
+ <div class="order-card">
+  <div class="order-top">
+   <div><b>${o.id}</b><p class="small">${o.date}</p></div>
+   <span class="status">${o.status}</span>
+  </div>
+  <hr style="border:0;border-top:1px solid #eadfae;margin:15px 0">
+  <p><b>Customer:</b> ${escapeHTML(o.name)}</p>
+  <p><b>Phone:</b> ${escapeHTML(o.phone)}</p>
+  <p><b>Address:</b> ${escapeHTML(o.address)}</p>
+  <p><b>Items:</b><br>${o.items.map(x=>`${escapeHTML(x.name)} × ${x.qty} — RM ${(x.price*x.qty).toFixed(2)}`).join("<br>")}</p>
+  <p><b>Notes:</b> ${escapeHTML(o.notes||"None")}</p>
+  <h3 style="color:#8f6a06;margin:15px 0">Total: RM ${o.total.toFixed(2)}</h3>
+  <div class="admin-actions">
+   <select onchange="changeStatus('${o.id}',this.value)" style="width:auto;margin:0">
+    ${["Pending","Preparing","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+   </select>
+   <button class="secondary" onclick="deleteOrder('${o.id}')">Delete</button>
+  </div>
+ </div>`).join(""):"<div class='order-card'>No orders yet. Customer orders will appear here.</div>";
+ bindRipples(document.getElementById("ordersList"));
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function changeStatus(id,status){
+ let orders=JSON.parse(localStorage.getItem("foodOrders")||"[]");
+ orders=orders.map(o=>o.id===id?{...o,status}:o);
+ localStorage.setItem("foodOrders",JSON.stringify(orders));
+ renderOrders();
+}
+
+function deleteOrder(id){
+ if(!confirm("Delete this order?"))return;
+ let orders=JSON.parse(localStorage.getItem("foodOrders")||"[]");
+ localStorage.setItem("foodOrders",JSON.stringify(orders.filter(o=>o.id!==id)));
+ renderOrders();
+}
+
+function backHome(){
+ document.getElementById("admin").classList.add("hidden");
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("customer").classList.remove("hidden");
+}
+
+function logout(){
+ document.getElementById("password").value="";
+ backHome();
+}
+
+/* ====================================================
+   MOTION & INTERACTION LAYER
+   ==================================================== */
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover=window.matchMedia("(hover: hover)").matches;
+const bodyEl=document.body;
+const curtain=document.getElementById("pageCurtain");
+
+/* ---- Page transition ---- */
+function revealPage(){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  bodyEl.classList.remove("is-leaving");
+  bodyEl.classList.add("is-ready");
+ }));
+}
+if(document.readyState==="complete")revealPage();
+else window.addEventListener("load",revealPage);
+setTimeout(revealPage,2500);
+window.addEventListener("pageshow",e=>{
+ if(e.persisted){bodyEl.classList.remove("is-leaving");bodyEl.classList.add("is-ready");}
+});
+document.addEventListener("click",e=>{
+ const link=e.target.closest("a[href]");
+ if(!link)return;
+ const href=link.getAttribute("href");
+ if(!href||href.charAt(0)==="#"||link.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+ if(/^(mailto:|tel:|javascript:)/i.test(href))return;
+ const url=new URL(link.href,location.href);
+ if(url.origin!==location.origin)return;
+ e.preventDefault();
+ if(reduced){location.href=link.href;return;}
+ curtain.classList.add("pre-drop");
+ bodyEl.classList.remove("is-ready");
+ void curtain.offsetWidth;
+ curtain.classList.remove("pre-drop");
+ bodyEl.classList.add("is-leaving");
+ setTimeout(()=>{location.href=link.href;},600);
+});
+
+/* ---- Scroll progress + header ---- */
+const progress=document.getElementById("scrollProgress");
+const header=document.getElementById("siteHeader");
+function onScroll(){
+ const h=document.documentElement;
+ const max=h.scrollHeight-h.clientHeight;
+ progress.style.transform="scaleX("+(max>0?h.scrollTop/max:0)+")";
+ header.classList.toggle("scrolled",h.scrollTop>20);
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+onScroll();
+
+/* ---- Scroll reveal ---- */
+let revealObserver=null;
+if("IntersectionObserver" in window&&!reduced){
+ revealObserver=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+   if(en.isIntersecting){en.target.classList.add("in-view");revealObserver.unobserve(en.target);}
+  });
+ },{threshold:.15,rootMargin:"0px 0px -40px 0px"});
+}
+function observeReveals(){
+ document.querySelectorAll(".reveal:not(.in-view)").forEach(el=>{
+  if(revealObserver)revealObserver.observe(el);else el.classList.add("in-view");
+ });
+}
+
+/* ---- Button ripple ---- */
+function bindRipples(root){
+ (root||document).querySelectorAll("button").forEach(btn=>{
+  if(btn.dataset.rip)return;
+  btn.dataset.rip="1";
+  btn.addEventListener("click",e=>{
+   const r=btn.getBoundingClientRect();
+   const size=Math.max(r.width,r.height);
+   const d=document.createElement("span");
+   d.className="ripple";
+   d.style.width=d.style.height=size+"px";
+   d.style.left=e.clientX-r.left-size/2+"px";
+   d.style.top=e.clientY-r.top-size/2+"px";
+   btn.appendChild(d);
+   setTimeout(()=>d.remove(),600);
+  });
+ });
+}
+
+/* ---- Interactive pictures: cursor zoom, 3D tilt, click to enlarge ---- */
+function bindPictures(root){
+ root.querySelectorAll("[data-zoom]").forEach(wrap=>{
+  if(wrap.dataset.bound)return;
+  wrap.dataset.bound="1";
+  const img=wrap.querySelector("img");
+  const tiltTarget=wrap;
+
+  wrap.addEventListener("click",()=>openLightbox(img));
+
+  if(!canHover||reduced)return;
+  wrap.addEventListener("mouseenter",()=>wrap.classList.add("is-hovered"));
+  wrap.addEventListener("mousemove",e=>{
+   const r=wrap.getBoundingClientRect();
+   const px=(e.clientX-r.left)/r.width;
+   const py=(e.clientY-r.top)/r.height;
+   img.style.setProperty("--zx",px*100+"%");
+   img.style.setProperty("--zy",py*100+"%");
+   tiltTarget.style.setProperty("--ry",(px-.5)*8+"deg");
+   tiltTarget.style.setProperty("--rx",(.5-py)*8+"deg");
+  });
+  wrap.addEventListener("mouseleave",()=>{
+   wrap.classList.remove("is-hovered");
+   tiltTarget.style.setProperty("--rx","0deg");
+   tiltTarget.style.setProperty("--ry","0deg");
+   img.style.setProperty("--zx","50%");
+   img.style.setProperty("--zy","50%");
+  });
+ });
+}
+
+/* ---- Lightbox ---- */
+const lightbox=document.getElementById("lightbox");
+const lbImg=document.getElementById("lightboxImg");
+const lbCap=document.getElementById("lightboxCaption");
+const lbClose=document.getElementById("lightboxClose");
+function openLightbox(img){
+ if(!img||img.style.display==="none")return;
+ lbImg.src=img.src;
+ lbImg.alt=img.alt;
+ lbCap.textContent=img.alt;
+ lightbox.classList.add("open");
+ bodyEl.style.overflow="hidden";
+ lbClose.focus();
+}
+function closeLightbox(){
+ lightbox.classList.remove("open");
+ bodyEl.style.overflow="";
+}
+lbClose.addEventListener("click",closeLightbox);
+lightbox.addEventListener("click",e=>{if(e.target===lightbox)closeLightbox();});
+
+/* ---- Hero blobs follow the cursor ---- */
+if(canHover&&!reduced){
+ const hero=document.getElementById("hero");
+ const blobs=hero.querySelectorAll(".hero-blob");
+ hero.addEventListener("mousemove",e=>{
+  const r=hero.getBoundingClientRect();
+  const nx=(e.clientX-r.left)/r.width-.5;
+  const ny=(e.clientY-r.top)/r.height-.5;
+  blobs.forEach(b=>{
+   const d=parseFloat(b.dataset.depth)||0;
+   b.style.transform="translate("+nx*d+"px,"+ny*d+"px)";
+  });
+ });
+}
+
+renderMenu();
+updateCart();
+bindPictures(document);
+bindRipples(document);
+observeReveals();
+
+// Open admin with Ctrl + Shift + A
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeLightbox();
+ if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a")openAdmin();
+});
+</script>
+</body>
+</html>
